@@ -1,0 +1,20 @@
+name: Crea APK
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila
+        env:
+          ACCETTA_LICENZE: si
+        run: |
+          export ANDROID_HOME="$HOME/Android/Sdk"
+          unzip -q CaverneVR-progetto.zip -d progetto
+          bash progetto/compila_apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CaverneVR-apk
+          path: progetto/CaverneVR.apk
+          if-no-files-found: error
