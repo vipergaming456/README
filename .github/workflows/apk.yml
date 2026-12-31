@@ -11,11 +11,11 @@ jobs:
           ACCETTA_LICENZE: si
         run: |
           export ANDROID_HOME="$HOME/Android/Sdk"
-          unzip -q UnderEarth-mobile-multiplayer.zip -d progetto
+          unzip -q CaverneVR-progetto.zip -d progetto
           sed -i -e '/--import$/ s/$/ || true/' -e '/--export-debug/ s/$/ || true/' progetto/compila_apk.sh
           bash progetto/compila_apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: UnderEarth-multiplayer-apk
+          name: CaverneVR-apk
           path: progetto/CaverneVR.apk
           if-no-files-found: error
