@@ -2,8 +2,19 @@ name: Crea APK
 on: workflow_dispatch
 jobs:
   apk:
+    name: ${{ matrix.versione }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - versione: Telefono
+            zip: UnderEarth-mobile-multiplayer.zip
+            nome: UnderEarth-TELEFONO
+          - versione: Quest
+            zip: CaverneVR-progetto.zip
+            nome: UnderEarth-QUEST
     steps:
       - uses: actions/checkout@v4
       - name: Compila
@@ -11,11 +22,15 @@ jobs:
           ACCETTA_LICENZE: si
         run: |
           export ANDROID_HOME="$HOME/Android/Sdk"
-          unzip -q UnderEarth-mobile-multiplayer.zip -d progetto
+          unzip -q ${{ matrix.zip }} -d progetto
+          if [ "${{ matrix.versione }}" = "Telefono" ] && [ ! -f progetto/game/scripts/touch.gd ]; then echo "::error::${{ matrix.zip }} non contiene la versione telefono: ricaricalo"; exit 1; fi
+          if [ "${{ matrix.versione }}" = "Quest" ] && [ -f progetto/game/scripts/touch.gd ]; then echo "::error::${{ matrix.zip }} non contiene la versione Quest: ricaricalo"; exit 1; fi
           sed -i -e '/--import$/ s/$/ || true/' -e '/--export-debug/ s/$/ || true/' progetto/compila_apk.sh
           bash progetto/compila_apk.sh
+          mv progetto/CaverneVR.apk ${{ matrix.nome }}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: CaverneVR-apk
-          path: progetto/CaverneVR.apk
+          name: ${{ matrix.nome }}
+          path: ${{ matrix.nome }}.apk
           if-no-files-found: error
+          
